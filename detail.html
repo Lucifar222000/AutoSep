@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Detail | AutoSphere</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 28px;
+      align-items: start;
+      padding: 40px 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      margin-bottom: 20px;
+    }
+    .breadcrumb a { color: var(--text-muted); transition: color 0.2s; }
+    .breadcrumb a:hover { color: var(--text); }
+    .breadcrumb span { color: var(--text-dim); }
+    .breadcrumb-sep { opacity: 0.4; }
+
+    .detail-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      margin-bottom: 10px;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+    .detail-meta-item { display: flex; align-items: center; gap: 5px; }
+
+    .price-block { margin-bottom: 24px; }
+    .price-main { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+    .price-sub { color: var(--text-dim); font-size: 0.8rem; margin-top: 3px; }
+
+    .desc-section { margin-top: 28px; }
+    .desc-section h3 { font-size: 1.1rem; margin-bottom: 12px; }
+    .desc-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.75; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px; right: 24px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      font-size: 1.6rem;
+      cursor: pointer;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .lightbox-close:hover { background: rgba(255,255,255,0.2); }
+
+    /* Share / save */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    /* Seller card content */
+    .seller-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+    .seller-meta { color: var(--text-muted); font-size: 0.8rem; margin-top: 3px; }
+    .seller-verified { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: var(--success); margin-top: 8px; }
+
+    .phone-reveal { cursor: pointer; }
+    .phone-revealed { display: none; }
+    .phone-revealed.show { display: flex; }
+
+    /* Similar cars */
+    .similar-section { margin-top: 60px; padding-top: 40px; border-top: 1px solid var(--border); }
+    .similar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+
+    @media (max-width: 1024px) {
+      .detail-layout { grid-template-columns: 1fr; }
+      .seller-card { position: static; }
+      .similar-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .similar-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="page">
+
+  <div id="nav-placeholder"></div>
+
+  <div class="container" id="pageContent" style="min-height:60vh;">
+    <p style="color:var(--text-muted);padding:80px 0 0;text-align:center;">Loading…</p>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="Car photo">
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="script.js"></script>
+  <script>
+    const currentPage = '';
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    function switchImage(src, thumbEl) {
+      document.getElementById('mainImg').src = src;
+      document.querySelectorAll('.gallery-thumbs img').forEach(t => t.classList.remove('active'));
+      if (thumbEl) thumbEl.classList.add('active');
+    }
+
+    function togglePhone(car) {
+      const btn = document.getElementById('phoneBtn');
+      const revealed = document.getElementById('phoneRevealed');
+      btn.style.display = 'none';
+      revealed.style.display = 'flex';
+      revealed.classList.add('show');
+    }
+
+    function renderSimilar(currentCar) {
+      const similar = getAllListings()
+        .filter(c => c.id !== currentCar.id && (c.make === currentCar.make || c.location === currentCar.location))
+        .slice(0, 3);
+
+      if (similar.length === 0) return '';
+
+      const cards = similar.map(car => `
+        <div class="card car-card" onclick="window.location.href='detail.html?id=${car.id}'">
+          <div class="car-card-img-wrap">
+            <img src="${car.images[0]}" class="car-card-img" alt="${car.title}"
+                 onerror="this.src='https://placehold.co/800x420/111118/4a4a5a?text=No+Image'">
+          </div>
+          <div class="car-card-body">
+            <div class="car-card-meta">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              ${car.location} &bull; ${car.year}
+            </div>
+            <h3 class="car-card-title">${car.title}</h3>
+            <div class="car-card-footer">
+              <span class="price price-small">${car.price}</span>
+              <button class="btn btn-outline btn-sm">View →</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="similar-section">
+          <h2 style="font-size:1.4rem;">Similar Listings</h2>
+          <div class="similar-grid">${cards}</div>
+        </div>
+      `;
+    }
+
+    function renderPage(car) {
+      const thumbs = car.images.map((src, i) => `
+        <img src="${src}" alt="Photo ${i+1}" class="${i===0?'active':''}"
+             onclick="switchImage('${src}', this)"
+             onerror="this.style.display='none'">
+      `).join('');
+
+      const infoItems = [
+        { label: 'Year', val: car.year },
+        { label: 'Make', val: car.make },
+        { label: 'Mileage', val: car.mileage },
+        { label: 'Fuel', val: car.fuel },
+        { label: 'Transmission', val: car.transmission },
+        { label: 'Color', val: car.color },
+        { label: 'Location', val: car.location },
+        { label: 'Condition', val: car.condition },
+      ].map(i => `
+        <div class="info-item">
+          <div class="info-item-label">${i.label}</div>
+          <div class="info-item-val">${i.val}</div>
+        </div>
+      `).join('');
+
+      const verifiedBadge = car.seller.verified
+        ? `<div class="seller-verified"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Verified Seller</div>`
+        : '';
+
+      const html = `
+        <div class="detail-layout" style="padding-top:100px;">
+          <!-- Left Column -->
+          <div>
+            <div class="breadcrumb">
+              <a href="Index.html">Home</a>
+              <span class="breadcrumb-sep">/</span>
+              <a href="Index.html">Listings</a>
+              <span class="breadcrumb-sep">/</span>
+              <span>${car.title}</span>
+            </div>
+
+            <div class="action-row">
+              ${car.badge ? `<span class="badge badge-${car.badgeType}">${car.badge}</span>` : ''}
+              <button class="btn btn-ghost btn-sm" onclick="navigator.share ? navigator.share({title:'${car.title}',url:location.href}) : (navigator.clipboard.writeText(location.href).then(()=>alert('Link copied!')))">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Share
+              </button>
+            </div>
+
+            <h1 class="detail-title">${car.title}</h1>
+
+            <div class="detail-meta">
+              <span class="detail-meta-item">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${car.location}
+              </span>
+              <span style="color:var(--border)">|</span>
+              <span>${car.year}</span>
+              <span style="color:var(--border)">|</span>
+              <span>${car.mileage}</span>
+              <span style="color:var(--border)">|</span>
+              <span>${car.fuel}</span>
+              <span style="color:var(--border)">|</span>
+              <span>${car.transmission}</span>
+            </div>
+
+            <div class="price-block">
+              <div class="price-main">${car.price}</div>
+              <div class="price-sub">Price may be negotiable. Contact seller for details.</div>
+            </div>
+
+            <!-- Gallery -->
+            <img id="mainImg" src="${car.images[0]}" alt="${car.title}" class="gallery-main"
+                 onclick="openLightbox(this.src)"
+                 onerror="this.src='https://placehold.co/800x420/111118/4a4a5a?text=No+Image'">
+            <div class="gallery-thumbs">${thumbs}</div>
+
+            <!-- Info Grid -->
+            <div class="info-grid" style="margin-top:28px;">${infoItems}</div>
+
+            <!-- Description -->
+            <div class="desc-section">
+              <h3>About This Car</h3>
+              <p class="desc-text">${car.description}</p>
+            </div>
+
+            ${renderSimilar(car)}
+          </div>
+
+          <!-- Seller Card -->
+          <div>
+            <div class="seller-card">
+              <h3 style="font-size:1.05rem;margin-bottom:20px;">Contact Seller</h3>
+              <div class="flex-center gap-3" style="margin-bottom:16px;">
+                <div class="seller-avatar">${car.seller.name.charAt(0)}</div>
+                <div>
+                  <div class="seller-name">${car.seller.name}</div>
+                  <div class="seller-meta">Member since ${car.seller.joined}</div>
+                  ${verifiedBadge}
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div style="margin-bottom:14px;">
+                <button id="phoneBtn" class="btn btn-accent btn-full btn-lg phone-reveal" onclick="togglePhone(car)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41a2 2 0 0 1 1.99-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.29 6.29l1.77-1.77a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  Show Phone Number
+                </button>
+                <div id="phoneRevealed" class="btn btn-accent btn-full btn-lg" style="display:none;cursor:default;justify-content:center;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41a2 2 0 0 1 1.99-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.29 6.29l1.77-1.77a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  ${car.seller.phone}
+                </div>
+              </div>
+
+              <a href="tel:${car.seller.phone.replace(/[^0-9]/g,'')}" class="btn btn-ghost btn-full" style="margin-bottom:10px;">
+                Call Now
+              </a>
+              <a href="https://wa.me/92${car.seller.phone.replace(/[^0-9]/g,'').replace(/^0/,'')}" target="_blank" class="btn btn-primary btn-full" style="background:#075e54;border-color:#075e54;color:#fff;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.5 2C6.262 2 2 6.263 2 11.5c0 1.717.461 3.387 1.334 4.854L2 22l5.772-1.314A9.443 9.443 0 0 0 11.5 21C16.738 21 21 16.738 21 11.5S16.738 2 11.5 2zm0 17.25a7.726 7.726 0 0 1-4.026-1.129l-.289-.171-2.993.782.797-2.921-.188-.3A7.714 7.714 0 0 1 3.75 11.5c0-4.274 3.476-7.75 7.75-7.75S19.25 7.226 19.25 11.5 15.774 19.25 11.5 19.25z"/></svg>
+                WhatsApp
+              </a>
+
+              <div class="divider"></div>
+
+              <div style="background:rgba(255,71,87,0.05);border:1px solid rgba(255,71,87,0.12);border-radius:var(--radius-sm);padding:12px;font-size:0.78rem;color:var(--text-muted);">
+                ⚠️ Always meet in a safe, public place. Never send money before seeing the car.
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('pageContent').innerHTML = html;
+      document.title = `${car.title} | AutoSphere`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id');
+      const car = getCarById(id);
+
+      if (!car) {
+        document.getElementById('pageContent').innerHTML = `
+          <div class="empty-state visible" style="padding-top:120px;">
+            <div class="empty-icon">🚗</div>
+            <h3>Listing Not Found</h3>
+            <p>This car may have been sold or removed.</p>
+            <a href="Index.html" class="btn btn-accent" style="margin-top:0;">Browse All Cars</a>
+          </div>
+        `;
+        return;
+      }
+
+      renderPage(car);
+    });
+  </script>
+</body>
+</html>

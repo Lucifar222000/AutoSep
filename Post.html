@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post an Ad | AutoSphere</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .post-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 28px;
+      padding: 40px 0 80px;
+      align-items: start;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .form-section {
+      padding: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-section:last-of-type { border-bottom: none; }
+
+    .form-section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .form-section-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      border: 1px solid rgba(232,244,62,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .form-section-title { font-size: 1.1rem; font-weight: 700; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-align: right;
+      margin-top: 5px;
+    }
+
+    /* Tips sidebar */
+    .tips-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: sticky;
+      top: 84px;
+    }
+    .tips-card h3 { font-size: 1rem; margin-bottom: 16px; }
+    .tip-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .tip-item:last-child { border-bottom: none; }
+    .tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .tip-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .tip-text strong { color: var(--text); font-weight: 600; }
+
+    /* Price hint */
+    .price-hint {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    /* Success state */
+    .success-state {
+      text-align: center;
+      padding: 80px 40px;
+    }
+    .success-icon {
+      width: 80px; height: 80px;
+      background: rgba(46,213,115,0.1);
+      border: 2px solid rgba(46,213,115,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      margin: 0 auto 24px;
+    }
+    .success-state h2 { font-size: 1.8rem; margin-bottom: 12px; }
+    .success-state p { color: var(--text-muted); max-width: 400px; margin: 0 auto 28px; }
+
+    @media (max-width: 1024px) {
+      .post-layout { grid-template-columns: 1fr; }
+      .tips-card { position: static; }
+    }
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-row-3 { grid-template-columns: 1fr 1fr; }
+      .form-section { padding: 24px; }
+    }
+    @media (max-width: 400px) {
+      .form-row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="page">
+
+  <div id="nav-placeholder"></div>
+
+  <div class="container" style="padding-top:100px;">
+
+    <!-- Page Header -->
+    <div style="margin-bottom:36px;">
+      <div class="breadcrumb" style="margin-bottom:12px;">
+        <a href="Index.html">Home</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>Post an Ad</span>
+      </div>
+      <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:8px;">Post Your Car</h1>
+      <p style="color:var(--text-muted);">Reach thousands of buyers across Pakistan — completely free.</p>
+    </div>
+
+    <!-- Success State (hidden) -->
+    <div id="successCard" class="form-card hidden">
+      <div class="success-state">
+        <div class="success-icon">✓</div>
+        <h2>Listing Submitted!</h2>
+        <p>Your car has been submitted for review. We'll publish it within a few hours after verification.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="Index.html" class="btn btn-accent btn-lg">Browse Listings</a>
+          <button class="btn btn-ghost btn-lg" onclick="resetForm()">Post Another</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-layout" id="postLayout">
+      <!-- Main Form -->
+      <div id="formCard" class="form-card">
+        <form id="postAdForm" novalidate>
+
+          <!-- Section 1: Vehicle -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <div class="form-section-num">1</div>
+              <div>
+                <div class="form-section-title">Vehicle Information</div>
+              </div>
+            </div>
+            <div class="form-row" style="margin-bottom:16px;">
+              <div class="form-group" style="margin:0;" id="grp-make">
+                <label class="form-label">Make <span style="color:var(--red)">*</span></label>
+                <div class="form-select-wrap">
+                  <select class="form-select" id="make" required>
+                    <option value="">Select Make</option>
+                    <option>Toyota</option>
+                    <option>Honda</option>
+                    <option>Suzuki</option>
+                    <option>Hyundai</option>
+                    <option>Kia</option>
+                    <option>Mercedes-Benz</option>
+                    <option>BMW</option>
+                    <option>Audi</option>
+                    <option>Nissan</option>
+                    <option>Mitsubishi</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <p class="invalid-msg">Please select the car make.</p>
+              </div>
+              <div class="form-group" style="margin:0;" id="grp-model">
+                <label class="form-label">Model <span style="color:var(--red)">*</span></label>
+                <input type="text" class="form-control" id="model" placeholder="e.g. Corolla, Civic…" required>
+                <p class="invalid-msg">Please enter the model name.</p>
+              </div>
+            </div>
+            <div class="form-row-3" style="margin-bottom:16px;">
+              <div class="form-group" style="margin:0;" id="grp-year">
+                <label class="form-label">Year <span style="color:var(--red)">*</span></label>
+                <input type="number" class="form-control" id="year" placeholder="2023" min="1980" max="2026" required>
+                <p class="invalid-msg">Enter a year (1980–2026).</p>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Mileage (km)</label>
+                <input type="number" class="form-control" id="mileage" placeholder="e.g. 15000" min="0">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Color</label>
+                <input type="text" class="form-control" id="color" placeholder="e.g. Pearl White">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin:0;" id="grp-city">
+                <label class="form-label">City <span style="color:var(--red)">*</span></label>
+                <div class="form-select-wrap">
+                  <select class="form-select" id="city" required>
+                    <option value="">Select City</option>
+                    <option>Karachi</option>
+                    <option>Lahore</option>
+                    <option>Islamabad</option>
+                    <option>Rawalpindi</option>
+                    <option>Peshawar</option>
+                    <option>Quetta</option>
+                    <option>Multan</option>
+                    <option>Faisalabad</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <p class="invalid-msg">Please select a city.</p>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Condition</label>
+                <div class="form-select-wrap">
+                  <select class="form-select" id="condition">
+                    <option value="Used">Used</option>
+                    <option value="New">New / Unregistered</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:16px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Fuel Type</label>
+                <div class="form-select-wrap">
+                  <select class="form-select" id="fuel">
+                    <option value="">Select</option>
+                    <option>Petrol</option>
+                    <option>Diesel</option>
+                    <option>Hybrid</option>
+                    <option>Electric</option>
+                    <option>CNG</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Transmission</label>
+                <div class="form-select-wrap">
+                  <select class="form-select" id="transmission">
+                    <option value="">Select</option>
+                    <option>Automatic</option>
+                    <option>Manual</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Photos -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <div class="form-section-num">2</div>
+              <div>
+                <div class="form-section-title">Upload Photos</div>
+              </div>
+            </div>
+            <div class="upload-zone" onclick="document.getElementById('carPhotos').click()" id="uploadZone">
+              <input type="file" id="carPhotos" multiple accept="image/jpeg,image/png,image/webp" onchange="previewPhotos(this)" style="display:none;">
+              <div class="upload-zone-icon">📷</div>
+              <h4>Drop photos here or click to upload</h4>
+              <p>Up to 10 photos. JPG, PNG or WEBP. First photo is the cover image.</p>
+            </div>
+            <div id="photoPreviews" class="photo-previews"></div>
+          </div>
+
+          <!-- Section 3: Price & Details -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <div class="form-section-num">3</div>
+              <div>
+                <div class="form-section-title">Pricing & Contact</div>
+              </div>
+            </div>
+
+            <div class="form-group" id="grp-price">
+              <label class="form-label">Asking Price (PKR) <span style="color:var(--red)">*</span></label>
+              <div style="position:relative;">
+                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:0.8rem;font-weight:700;color:var(--text-muted);pointer-events:none;">PKR</span>
+                <input type="number" class="form-control" id="price" placeholder="e.g. 3500000" min="1" required style="padding-left:52px;" oninput="updatePriceHint()">
+              </div>
+              <div id="priceHint" class="price-hint hidden">
+                <span>💡</span>
+                <span id="priceHintText"></span>
+              </div>
+              <p class="invalid-msg">Please enter the asking price.</p>
+            </div>
+
+            <div class="form-row" style="margin-bottom:16px;">
+              <div class="form-group" style="margin:0;" id="grp-seller">
+                <label class="form-label">Your Name <span style="color:var(--red)">*</span></label>
+                <input type="text" class="form-control" id="sellerName" placeholder="Full name" required>
+                <p class="invalid-msg">Please enter your name.</p>
+              </div>
+              <div class="form-group" style="margin:0;" id="grp-phone">
+                <label class="form-label">Phone Number <span style="color:var(--red)">*</span></label>
+                <input type="tel" class="form-control" id="phone" placeholder="03xx-xxxxxxx" required pattern="[0-9]{11}">
+                <p class="invalid-msg">Please enter a valid 11-digit phone number.</p>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="description" rows="5" maxlength="1000"
+                        placeholder="Describe your car: condition, features, service history, reason for selling…"
+                        oninput="updateCharCount()"></textarea>
+              <p class="char-count"><span id="charCount">0</span> / 1000</p>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div class="form-section" style="border-top:1px solid var(--border);">
+            <button type="submit" class="btn btn-accent btn-full btn-lg" id="submitBtn">
+              Submit Listing — Free
+            </button>
+            <p style="font-size:0.78rem;color:var(--text-dim);text-align:center;margin-top:12px;">By posting you agree to our <a href="#" style="color:var(--text-muted);">Terms of Service</a>.</p>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Tips Sidebar -->
+      <div>
+        <div class="tips-card">
+          <h3>Tips for a Great Listing</h3>
+          <div class="tip-item">
+            <span class="tip-icon">📸</span>
+            <p class="tip-text"><strong>Upload 6+ photos</strong> — exterior, interior, dashboard, odometer, and any wear. More photos = more calls.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">✍️</span>
+            <p class="tip-text"><strong>Write a clear description</strong> including service history, any modifications, or recent repairs.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">💰</span>
+            <p class="tip-text"><strong>Price it right.</strong> Check similar listings on AutoSphere to see what the market expects.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">📍</span>
+            <p class="tip-text"><strong>Set the correct city</strong> so buyers near you see your listing first.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">🛡️</span>
+            <p class="tip-text"><strong>Stay safe.</strong> Meet buyers in public. Never share banking info.</p>
+          </div>
+        </div>
+
+        <!-- Preview card (updates live) -->
+        <div class="tips-card" style="margin-top:16px;" id="previewCard">
+          <h3 style="margin-bottom:16px;">Live Preview</h3>
+          <div class="card" style="cursor:default;transform:none!important;box-shadow:none!important;">
+            <div class="car-card-img-wrap">
+              <img src="https://placehold.co/400x220/111118/4a4a5a?text=Add+Photos" id="previewImg"
+                   alt="Preview" class="car-card-img">
+            </div>
+            <div class="car-card-body">
+              <div class="car-card-meta" id="previewMeta">City • Year</div>
+              <h3 class="car-card-title" id="previewTitle">Your car title</h3>
+              <div id="previewSpecs" class="car-card-specs">
+                <span class="chip">—</span>
+              </div>
+              <div class="car-card-footer">
+                <span class="price price-small" id="previewPrice">PKR —</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="script.js"></script>
+  <script>
+    const currentPage = '';
+
+    function updateCharCount() {
+      const v = document.getElementById('description').value.length;
+      document.getElementById('charCount').textContent = v;
+    }
+
+    function updatePriceHint() {
+      const val = parseInt(document.getElementById('price').value);
+      const hint = document.getElementById('priceHint');
+      const hintText = document.getElementById('priceHintText');
+      if (!val || val < 100000) { hint.classList.add('hidden'); updatePreview(); return; }
+      hint.classList.remove('hidden');
+      if (val >= 10000000) hintText.textContent = `That's PKR ${(val/10000000).toFixed(1)} Crore — premium segment. Make sure to highlight luxury features.`;
+      else if (val >= 1000000) hintText.textContent = `That's PKR ${(val/100000).toFixed(0)} Lakh. This is a mid-range price — great for Toyota/Honda buyers.`;
+      else hintText.textContent = `That's PKR ${(val/100000).toFixed(1)} Lakh. Budget-friendly pricing attracts the most inquiries.`;
+      updatePreview();
+    }
+
+    function updatePreview() {
+      const make = document.getElementById('make').value;
+      const model = document.getElementById('model').value;
+      const year = document.getElementById('year').value;
+      const city = document.getElementById('city').value;
+      const price = document.getElementById('price').value;
+      const fuel = document.getElementById('fuel').value;
+      const transmission = document.getElementById('transmission').value;
+
+      const title = [make, model].filter(Boolean).join(' ') || 'Your Car Title';
+      document.getElementById('previewTitle').textContent = title;
+      document.getElementById('previewMeta').textContent = [city || 'City', year || 'Year'].join(' • ');
+
+      const specs = [fuel, transmission].filter(Boolean);
+      document.getElementById('previewSpecs').innerHTML = specs.length
+        ? specs.map(s => `<span class="chip">${s}</span>`).join('')
+        : '<span class="chip">—</span>';
+
+      document.getElementById('previewPrice').textContent = price
+        ? `PKR ${parseInt(price).toLocaleString()}`
+        : 'PKR —';
+    }
+
+    // Listen to form changes for live preview
+    ['make','model','year','city','price','fuel','transmission'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updatePreview);
+      if (el) el.addEventListener('change', updatePreview);
+    });
+
+    // Photo previews
+    function previewPhotos(input) {
+      const container = document.getElementById('photoPreviews');
+      container.innerHTML = '';
+      const files = Array.from(input.files).slice(0, 10);
+      files.forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const wrap = document.createElement('div');
+          wrap.className = 'photo-preview';
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.alt = `Photo ${i+1}`;
+          const rm = document.createElement('button');
+          rm.className = 'photo-preview-remove';
+          rm.type = 'button';
+          rm.textContent = '✕';
+          rm.onclick = () => wrap.remove();
+          wrap.appendChild(img);
+          wrap.appendChild(rm);
+          container.appendChild(wrap);
+          if (i === 0) document.getElementById('previewImg').src = e.target.result;
+          document.getElementById('uploadZone').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Validation helpers
+    function validateField(id, check) {
+      const el = document.getElementById(id);
+      const grp = document.getElementById('grp-' + id);
+      if (!grp) return true;
+      const valid = check(el);
+      grp.classList.toggle('show-error', !valid);
+      return valid;
+    }
+
+    // Form submit
+    document.getElementById('postAdForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const checks = [
+        validateField('make', el => el.value !== ''),
+        validateField('model', el => el.value.trim() !== ''),
+        validateField('year', el => el.value >= 1980 && el.value <= 2026),
+        validateField('city', el => el.value !== ''),
+        validateField('price', el => parseInt(el.value) > 0),
+        validateField('seller', el => el.value.trim() !== ''),
+        validateField('phone', el => /^[0-9]{10,11}$/.test(el.value.trim().replace(/[-\s]/g,''))),
+      ];
+
+      if (checks.includes(false)) {
+        const firstErr = document.querySelector('.show-error');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Submitting…';
+
+      // Save the new ad to session storage
+      const newAd = {
+        id: Date.now(),
+        title: `${document.getElementById('make').value} ${document.getElementById('model').value} ${document.getElementById('year').value}`,
+        make: document.getElementById('make').value,
+        price: `PKR ${parseInt(document.getElementById('price').value).toLocaleString()}`,
+        priceNum: parseInt(document.getElementById('price').value),
+        location: document.getElementById('city').value,
+        year: parseInt(document.getElementById('year').value),
+        mileage: document.getElementById('mileage').value ? `${parseInt(document.getElementById('mileage').value).toLocaleString()} km` : 'N/A',
+        fuel: document.getElementById('fuel').value || 'Petrol',
+        transmission: document.getElementById('transmission').value || 'Manual',
+        color: document.getElementById('color').value || 'N/A',
+        condition: document.getElementById('condition').value,
+        badge: 'New',
+        badgeType: 'accent',
+        description: document.getElementById('description').value || 'No description provided.',
+        seller: {
+          name: document.getElementById('sellerName').value,
+          phone: document.getElementById('phone').value,
+          joined: new Date().toLocaleDateString('en-US', {month:'short', year:'numeric'}),
+          verified: false
+        },
+        images: [
+          document.getElementById('previewImg').src.startsWith('data:')
+            ? document.getElementById('previewImg').src
+            : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=800'
+        ]
+      };
+
+      setTimeout(() => {
+        saveAd(newAd);
+        document.getElementById('formCard').classList.add('hidden');
+        document.getElementById('postLayout').querySelector('.tips-card')?.parentElement?.remove?.();
+        const sidebar = document.querySelector('.post-layout > div:last-child');
+        if (sidebar) sidebar.style.display = 'none';
+        document.getElementById('successCard').classList.remove('hidden');
+        document.getElementById('postLayout').style.gridTemplateColumns = '1fr';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 1200);
+    });
+
+    function resetForm() {
+      document.getElementById('postAdForm').reset();
+      document.getElementById('photoPreviews').innerHTML = '';
+      document.getElementById('uploadZone').style.display = '';
+      document.getElementById('previewImg').src = 'https://placehold.co/400x220/111118/4a4a5a?text=Add+Photos';
+      document.getElementById('previewTitle').textContent = 'Your car title';
+      document.getElementById('previewMeta').textContent = 'City • Year';
+      document.getElementById('previewPrice').textContent = 'PKR —';
+      document.getElementById('previewSpecs').innerHTML = '<span class="chip">—</span>';
+      document.getElementById('priceHint').classList.add('hidden');
+      document.getElementById('charCount').textContent = '0';
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('formCard').classList.remove('hidden');
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('submitBtn').innerHTML = 'Submit Listing — Free';
+    }
+  </script>
+</body>
+</html>

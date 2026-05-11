@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoSphere | Buy & Sell Cars in Pakistan</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      min-height: 620px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: var(--black);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1600')
+                  center / cover no-repeat;
+      opacity: 0.2;
+      transform: scale(1.03);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(10,10,15,0.97) 40%, rgba(10,10,15,0.6) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--accent);
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 460px;
+      margin-bottom: 36px;
+    }
+
+    /* ── Search box ── */
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-lg);
+    }
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .search-field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .search-field .form-control,
+    .search-field .form-select-wrap .form-select {
+      margin: 0;
+    }
+    .search-btn {
+      height: 44px;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+
+    /* ── Quick filters ── */
+    .quick-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .qf-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .qf-btn:hover, .qf-btn.active {
+      background: var(--accent-glow);
+      border-color: rgba(232,244,62,0.3);
+      color: var(--accent);
+    }
+
+    /* ── Listings toolbar ── */
+    .listing-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+    .listing-toolbar-left h2 { font-size: 1.5rem; margin-bottom: 4px; }
+    .listing-toolbar-left p { color: var(--text-muted); font-size: 0.875rem; }
+    .sort-select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 32px 8px 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7a8f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    /* ── Car card accent override ── */
+    .car-card-title { margin-bottom: 5px; }
+
+    /* ── Brand trust strip ── */
+    .trust-strip {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 0;
+    }
+    .trust-items { display: flex; justify-content: center; flex-wrap: wrap; gap: 40px; align-items: center; }
+    .trust-item { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+    .trust-icon { color: var(--accent); flex-shrink: 0; }
+
+    /* ── Why us ── */
+    .why-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: var(--transition);
+    }
+    .why-card:hover { border-color: rgba(232,244,62,0.2); background: var(--surface2); }
+    .why-icon {
+      width: 48px; height: 48px;
+      background: var(--accent-glow);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent);
+      margin-bottom: 18px;
+      font-size: 1.3rem;
+    }
+    .why-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .why-card p { color: var(--text-muted); font-size: 0.875rem; }
+
+    /* ── CTA Banner ── */
+    .cta-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 56px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-banner h2 { font-size: 2.2rem; margin-bottom: 14px; }
+    .cta-banner p { color: var(--text-muted); max-width: 460px; margin: 0 auto 28px; }
+
+    @media (max-width: 768px) {
+      .search-row { grid-template-columns: 1fr 1fr; }
+      .search-row > *:last-child { grid-column: 1 / -1; }
+      .search-btn { width: 100%; }
+      .listing-toolbar { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .search-row { grid-template-columns: 1fr; }
+      .trust-items { gap: 20px; justify-content: flex-start; }
+      .cta-banner { padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body class="page">
+
+  <div id="nav-placeholder"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="container" style="padding-top:100px;padding-bottom:60px;">
+      <div class="hero-content">
+        <p class="hero-eyebrow">Pakistan's #1 Car Marketplace</p>
+        <h1>Find your <span>perfect</span><br>drive today.</h1>
+        <p class="hero-sub">Browse over 50,000 verified cars from trusted sellers across the country. Real prices, real people.</p>
+
+        <!-- Search Box -->
+        <div class="search-box">
+          <form id="searchForm">
+            <div class="search-row">
+              <div class="search-field">
+                <label>Make or Model</label>
+                <input type="text" class="form-control" id="searchMake" placeholder="e.g. Toyota, Civic…">
+              </div>
+              <div class="search-field">
+                <label>City</label>
+                <div class="form-select-wrap">
+                  <select class="form-select" id="searchCity">
+                    <option value="">All Cities</option>
+                    <option>Karachi</option>
+                    <option>Lahore</option>
+                    <option>Islamabad</option>
+                    <option>Rawalpindi</option>
+                    <option>Peshawar</option>
+                  </select>
+                </div>
+              </div>
+              <div class="search-field">
+                <label>Budget</label>
+                <div class="form-select-wrap">
+                  <select class="form-select" id="searchPrice">
+                    <option value="">Any Budget</option>
+                    <option value="under3">Under PKR 3L</option>
+                    <option value="3to6">PKR 3L – 6L</option>
+                    <option value="6to10">PKR 6L – 10L</option>
+                    <option value="above10">PKR 10L+</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-accent search-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                  Search
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Quick Filters -->
+          <div class="quick-filters" id="quickFilters">
+            <span style="font-size:0.75rem;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;align-self:center;">Popular:</span>
+            <button class="qf-btn" data-fuel="Hybrid">Hybrid</button>
+            <button class="qf-btn" data-fuel="Electric">Electric</button>
+            <button class="qf-btn" data-make="Toyota">Toyota</button>
+            <button class="qf-btn" data-make="Honda">Honda</button>
+            <button class="qf-btn" data-make="Suzuki">Suzuki</button>
+            <button class="qf-btn" data-location="Karachi">Karachi</button>
+            <button class="qf-btn" data-location="Lahore">Lahore</button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-num">50K+</div><div class="stat-label">Active Listings</div></div>
+          <div class="stat-item"><div class="stat-num">12K+</div><div class="stat-label">Verified Sellers</div></div>
+          <div class="stat-item"><div class="stat-num">8 Yrs</div><div class="stat-label">In Business</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Strip -->
+  <div class="trust-strip">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item"><svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Verified Listings</div>
+        <div class="trust-item"><svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41a2 2 0 0 1 1.99-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.29 6.29l1.77-1.77a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Direct Seller Contact</div>
+        <div class="trust-item"><svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Zero Commission</div>
+        <div class="trust-item"><svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>24/7 Support</div>
+        <div class="trust-item"><svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>100k+ Community</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listings Section -->
+  <section class="section">
+    <div class="container">
+      <div class="listing-toolbar">
+        <div class="listing-toolbar-left">
+          <h2 id="listingsHeading">Featured Listings</h2>
+          <p id="listingsSubtitle">Hand-picked premium deals for you.</p>
+        </div>
+        <div class="flex gap-3 align-items-center" style="align-items:center;">
+          <button class="btn btn-ghost btn-sm" onclick="resetSearch()" id="resetBtn" style="display:none;">✕ Clear Filters</button>
+          <select class="sort-select" id="sortSelect" onchange="handleSort()">
+            <option value="default">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="newest">Newest First</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🔍</div>
+        <h3>No cars found</h3>
+        <p>Try adjusting your search filters or browse all listings.</p>
+        <button class="btn btn-outline" onclick="resetSearch()">Clear All Filters</button>
+      </div>
+
+      <!-- Listings grid -->
+      <div class="grid grid-3" id="listingsContainer"></div>
+    </div>
+  </section>
+
+  <!-- Why AutoSphere -->
+  <section class="section" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header text-center" style="max-width:520px;margin:0 auto 48px;">
+        <p class="section-label">Why Us</p>
+        <h2 class="section-title">The smarter way to buy &amp; sell</h2>
+        <p class="section-sub" style="margin:0 auto;">We've built every feature for real buyers and sellers in Pakistan.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="why-card">
+          <div class="why-icon">🛡️</div>
+          <h3>Verified Sellers</h3>
+          <p>Every seller goes through our manual verification process. No fake listings, no scams.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📸</div>
+          <h3>Real Photos</h3>
+          <p>Listings require actual photos of the car — no stock images allowed. What you see is what you get.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">💬</div>
+          <h3>Direct Contact</h3>
+          <p>Reach sellers directly via phone or chat. No middlemen, no delays, no commissions.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">⚡</div>
+          <h3>Instant Listing</h3>
+          <p>Post your ad in under 3 minutes. Our simple form gets your car in front of thousands instantly.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📊</div>
+          <h3>Market Pricing</h3>
+          <p>See how your car compares to similar models so you always know you're paying — or charging — the right price.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🇵🇰</div>
+          <h3>Built for Pakistan</h3>
+          <p>PKR pricing, local city filters, and support in Urdu. We understand the Pakistani car market.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <p class="section-label">Sell Faster</p>
+        <h2>Got a car to sell?<br>Post your ad free today.</h2>
+        <p>Join 12,000+ verified sellers. Your ad reaches real buyers across Pakistan in minutes.</p>
+        <div class="flex gap-3" style="justify-content:center;flex-wrap:wrap;">
+          <a href="Post.html" class="btn btn-accent btn-lg">Post an Ad — Free</a>
+          <a href="login.html" class="btn btn-ghost btn-lg">Create Account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="script.js"></script>
+  <script>
+    const currentPage = 'Home';
+
+    // ── State
+    let activeFilters = {};
+    let currentSort = 'default';
+
+    // ── Render
+    function renderCars(data) {
+      const container = document.getElementById('listingsContainer');
+      const empty = document.getElementById('emptyState');
+
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (data.length === 0) {
+        empty.classList.add('visible');
+        return;
+      }
+      empty.classList.remove('visible');
+
+      data.forEach(car => {
+        const badgeHtml = car.badge
+          ? `<span class="badge badge-${car.badgeType} car-card-badge">${car.badge}</span>`
+          : '';
+
+        const card = document.createElement('div');
+        card.innerHTML = `
+          <div class="card car-card" onclick="window.location.href='detail.html?id=${car.id}'">
+            <div class="car-card-img-wrap">
+              <img src="${car.images[0]}" class="car-card-img" alt="${car.title}"
+                   onerror="this.src='https://placehold.co/800x420/111118/4a4a5a?text=No+Image'">
+              ${badgeHtml}
+            </div>
+            <div class="car-card-body">
+              <div class="car-card-meta">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${car.location} &bull; ${car.year}
+              </div>
+              <h3 class="car-card-title">${car.title}</h3>
+              <div class="car-card-specs">
+                <span class="chip">${car.fuel}</span>
+                <span class="chip">${car.transmission}</span>
+                <span class="chip">${car.mileage}</span>
+              </div>
+              <div class="car-card-footer">
+                <span class="price">${car.price}</span>
+                <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();window.location.href='detail.html?id=${car.id}'">View →</button>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card.firstElementChild);
+      });
+    }
+
+    // ── Sort
+    function sortData(data) {
+      const s = document.getElementById('sortSelect')?.value || 'default';
+      const d = [...data];
+      if (s === 'price-asc') d.sort((a,b) => a.priceNum - b.priceNum);
+      else if (s === 'price-desc') d.sort((a,b) => b.priceNum - a.priceNum);
+      else if (s === 'newest') d.sort((a,b) => b.year - a.year);
+      return d;
+    }
+
+    function handleSort() { applyFilters(); }
+
+    // ── Filter
+    function applyFilters() {
+      let data = getAllListings();
+      const make = document.getElementById('searchMake').value.trim().toLowerCase();
+      const city = document.getElementById('searchCity').value;
+      const price = document.getElementById('searchPrice').value;
+
+      if (make) data = data.filter(c => c.title.toLowerCase().includes(make) || c.make?.toLowerCase().includes(make));
+      if (city) data = data.filter(c => c.location === city);
+      if (price === 'under3')    data = data.filter(c => c.priceNum < 300000);
+      if (price === '3to6')      data = data.filter(c => c.priceNum >= 300000 && c.priceNum < 600000);
+      if (price === '6to10')     data = data.filter(c => c.priceNum >= 600000 && c.priceNum < 1000000);
+      if (price === 'above10')   data = data.filter(c => c.priceNum >= 1000000);
+
+      // quick filter
+      if (activeFilters.fuel)     data = data.filter(c => c.fuel === activeFilters.fuel);
+      if (activeFilters.make)     data = data.filter(c => c.make === activeFilters.make);
+      if (activeFilters.location) data = data.filter(c => c.location === activeFilters.location);
+
+      data = sortData(data);
+
+      const hasFilter = make || city || price || Object.keys(activeFilters).length;
+      document.getElementById('resetBtn').style.display = hasFilter ? 'inline-flex' : 'none';
+
+      const h = document.getElementById('listingsHeading');
+      const s = document.getElementById('listingsSubtitle');
+      if (hasFilter) {
+        h.textContent = data.length > 0 ? `${data.length} Car${data.length !== 1 ? 's' : ''} Found` : 'No Results';
+        s.textContent = 'Filtered listings matching your criteria.';
+      } else {
+        h.textContent = 'Featured Listings';
+        s.textContent = 'Hand-picked premium deals for you.';
+      }
+
+      renderCars(data);
+    }
+
+    function resetSearch() {
+      document.getElementById('searchMake').value = '';
+      document.getElementById('searchCity').value = '';
+      document.getElementById('searchPrice').value = '';
+      document.getElementById('sortSelect').value = 'default';
+      activeFilters = {};
+      document.querySelectorAll('.qf-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('resetBtn').style.display = 'none';
+      document.getElementById('listingsHeading').textContent = 'Featured Listings';
+      document.getElementById('listingsSubtitle').textContent = 'Hand-picked premium deals for you.';
+      renderCars(getAllListings());
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', e => { e.preventDefault(); applyFilters(); });
+
+    // Quick filter chips
+    document.querySelectorAll('.qf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fuel = btn.dataset.fuel;
+        const make = btn.dataset.make;
+        const location = btn.dataset.location;
+
+        if (fuel) {
+          if (activeFilters.fuel === fuel) { delete activeFilters.fuel; btn.classList.remove('active'); }
+          else {
+            document.querySelectorAll('[data-fuel]').forEach(b => b.classList.remove('active'));
+            activeFilters.fuel = fuel; btn.classList.add('active');
+          }
+        }
+        if (make) {
+          if (activeFilters.make === make) { delete activeFilters.make; btn.classList.remove('active'); }
+          else {
+            document.querySelectorAll('[data-make]').forEach(b => b.classList.remove('active'));
+            activeFilters.make = make; btn.classList.add('active');
+          }
+        }
+        if (location) {
+          if (activeFilters.location === location) { delete activeFilters.location; btn.classList.remove('active'); }
+          else {
+            document.querySelectorAll('[data-location]').forEach(b => b.classList.remove('active'));
+            activeFilters.location = location; btn.classList.add('active');
+          }
+        }
+        applyFilters();
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => { renderCars(getAllListings()); });
+  </script>
+</body>
+</html>
